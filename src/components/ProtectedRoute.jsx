@@ -1,11 +1,15 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-function ProtectedRoute({ children }) {
-  const { estaAutenticado } = useAuth();
+function ProtectedRoute({ children, requireAdmin = false }) {
+  const { estaAutenticado, esAdmin } = useAuth();
 
   if (!estaAutenticado) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (requireAdmin && !esAdmin) {
+    return <Navigate to="/productos" replace />;
   }
 
   return children;

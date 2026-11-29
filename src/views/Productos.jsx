@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 import GaleriaProductos from '../components/GaleriaProducto';
 import { itemsMenu } from '../data/itemsMenu';
 import { Form, Button, InputGroup, Alert, Table } from 'react-bootstrap';
-import ProductoService from '../services/ProductoService';
+import ProductoService from '../services/productoService';
 import { useAuth } from '../context/AuthContext';
 
 import arena from '../assets/img/arena-gato.jpg';

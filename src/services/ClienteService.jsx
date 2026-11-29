@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from './api';
 
 const BASE_URL = 'http://localhost:8081/api/v1/clientes';
 

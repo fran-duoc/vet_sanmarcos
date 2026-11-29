@@ -1,102 +1,106 @@
-# Especificación de Requisitos de Software (ERS) - Veterinaria San Marcos
+# Especificación de Requisitos de Software (ERS) — IEEE 830
+## Proyecto: Veterinaria San Marcos (Arquitectura Full-Stack)
 
-## 1. Introducción y Propósito
-El presente documento describe la arquitectura, requerimientos funcionales, no funcionales y componentes de software implementados para la migración completa del sitio web **Veterinaria San Marcos** desde su versión estática en HTML5, CSS3 y JavaScript vanilla hacia una SPA (Single Page Application) moderna construida con **React 19**, **Vite**, **React Router v7** y **React Bootstrap**.
-
----
-
-## 2. Requerimientos Funcionales (RF)
-
-### RF-01: Navegación y Rutas SPA (`react-router-dom`)
-- **RF-01.1**: Navegación fluida sin recargas mediante `BrowserRouter` en `src/main.jsx` y definición de rutas en `src/App.jsx`.
-- **RF-01.2**: Rutas públicas disponibles:
-  - `/`: Vista de Inicio (`Home.jsx`) con banner institucional, presentación clínica con galería de imágenes verticales, video de presentación con poster y enlace al catálogo completo, replicando con exactitud la distribución original de `index.html`.
-  - `/productos`: Catálogo completo de artículos veterinarios (`Productos.jsx`).
-  - `/producto/:id` y `/detalle`: Vista de detalle individual con información clínica del producto y botón para agregar al carrito (`DetalleProducto.jsx`).
-  - `/nosotros`: Información histórica, misión, visión y valores de la clínica (`Nosotros.jsx`).
-  - `/login`: Formulario de inicio de sesión (`Login.jsx`).
-  - `/registro`: Formulario de registro de clientes con validaciones veterinarias (`Registro.jsx`).
-  - `/carrito`: Vista de resumen de compra, control de cantidades y simulación de checkout (`Carrito.jsx`).
-  - `*`: Vista 404 responsiva (`NotFound.jsx`).
-- **RF-01.3**: Rutas protegidas (`ProtectedRoute.jsx`):
-  - `/perfil`: Vista de información del usuario autenticado (`MiPerfil.jsx`).
-  - Si un usuario no autenticado intenta acceder a esta ruta, es redirigido inmediatamente a `/login`.
-
-### RF-02: Autenticación y Persistencia (`AuthContext.jsx`)
-- **RF-02.1**: Credenciales por defecto para perfil Administrador:
-  - **Email:** `admin@vetsanmarcos.cl`
-  - **Password:** `Admin123*`
-- **RF-02.2**: Soporte para registro de nuevos clientes mediante `Registro.jsx` y persistencia en `localStorage`.
-- **RF-02.3**: Métodos de autenticación: `login(email, password)`, `logout()` y `registrarUsuario(datos)`.
-- **RF-02.4**: Persistencia del estado de sesión en `localStorage` bajo la clave `usuarioAutenticado`.
-
-### RF-03: Carrito de Compras Global (`CartContext.jsx`)
-- **RF-03.1**: Agregar productos al carrito especificando cantidad.
-- **RF-03.2**: Incrementar/disminuir cantidades o eliminar artículos de forma individual.
-- **RF-03.3**: Cálculo dinámico en tiempo real de subtotales por artículo y total de la orden en formato moneda chilena (CLP `$XX.XXX`).
-- **RF-03.4**: Persistencia del estado del carrito en `localStorage` (`carrito_sanmarcos`).
-- **RF-03.5**: Simulación de checkout con generación de número de orden y vaciado automático de la cesta.
-
-### RF-04: Catálogo y Búsqueda de Productos (`ProductContext.jsx` y `Productos.jsx`)
-- **RF-04.1**: Inicialización del catálogo a partir de `src/data/productos.js`.
-- **RF-04.2**: Búsqueda en tiempo real por texto en `/productos` (coincidencia por nombre, descripción o especie).
-- **RF-04.3**: Filtrado dinámico por categorías: *Todas*, *Alimentos*, *Medicamentos*, *Accesorios* e *Higiene*.
-
-### RF-05: Formularios y Validaciones Críticas de Contexto Veterinario
-- **RF-05.1: Formulario de Registro (`FormularioRegistro.jsx`)**:
-  - Nombre completo (validación regex de solo letras y espacios).
-  - RUT chileno (validación de formato `12.345.678-9`).
-  - Correo electrónico válido (@gmail.com, @duocuc.cl, @outlook.com).
-  - Teléfono celular (+569 seguido de 8 dígitos).
-  - Mayoría de edad (+18 años calculados en base a fecha de nacimiento).
-  - Contraseña segura (mínimo 8 caracteres, al menos una mayúscula, una minúscula y un número).
-  - **Campo Crítico Evaluado 1**: `¿Tienes mascotas?` (Radio button con opciones obligatorias "Sí" / "No").
-  - **Campo Crítico Evaluado 2**: `¿Cuántas mascotas tienes?` (Input numérico deshabilitado y fijado en 0 si la respuesta es "No"; habilitado y obligatorio $\ge 1$ si la respuesta es "Sí").
-- **RF-05.2: Formulario de Panel Administrador (`AdminPanel.jsx`)**:
-  - **Campo Crítico Evaluado 3**: Especie objetivo (*Perro*, *Gato*, *Exóticos*).
-  - **Campo Crítico Evaluado 4**: Tipo de receta / venta (*Libre*, *Retenida*).
-  - **Campo Crítico Evaluado 5**: Rango de edad o peso (*Ej. Adultos / 10-25 kg, Cachorros, etc.*).
-
-### RF-06: Alternancia de Tema Claro / Oscuro (Dark Mode)
-- **RF-06.1**: Botón toggle accesible en el componente `Header.jsx`.
-- **RF-06.2**: Almacenamiento y recuperación de la preferencia de tema en `localStorage` (`tema: 'claro' | 'oscuro'`).
-- **RF-06.3**: Aplicación de la clase `.modo-oscuro` en el `<body>`, adaptando paletas de color con fondo `#14171a`, tarjetas `#1f2428`, y manteniendo la identidad visual verde azulada `#2a9d8f`.
+**Versión:** 2.0  
+**Estándar:** IEEE Std 830-1998  
+**Repositorios:**
+- **Frontend:** `vet_sanmarcos` (React 19 + Vite + React Router v7 + React Bootstrap + Axios)
+- **Backend:** `vet-sanmarcos-spring` (Java 17 + Spring Boot + Spring Security + JWT + JPA/Hibernate + Flyway + MySQL)
 
 ---
 
-## 3. Requerimientos No Funcionales (RNF)
+## 1. Introducción
 
-- **RNF-01 (Fidelidad Visual):** Preservación de la paleta de colores original (`#2a9d8f`, `#e8f5e9`, `#264653`), tipografías, tarjetas y estilos de encabezado/pie de página.
-- **RNF-02 (Arquitectura Modular):** Separación estricta entre componentes de presentación (`src/components/`), vistas de enrutamiento (`src/views/`), capas de contexto (`src/context/`) y datos estáticos (`src/data/`).
-- **RNF-03 (Calidad y Testing):** 100% de las pruebas unitarias automatizadas con Vitest ejecutándose exitosamente bajo el patrón AAA.
-- **RNF-04 (Rendimiento):** Compilación de producción con Vite en menos de 1 segundo.
+### 1.1 Propósito
+Este documento define la Especificación de Requisitos de Software (ERS) bajo el estándar IEEE 830 para la plataforma Full-Stack de **Veterinaria San Marcos**. Su objetivo es documentar con precisión los requisitos funcionales, no funcionales, arquitectura cliente-servidor, seguridad JWT y trazabilidad de pruebas unitarias.
+
+### 1.2 Alcance
+El sistema comprende una aplicación web SPA en **React + Vite** (`http://localhost:5173`) conectada mediante **Axios** vía API REST a un microservicio en **Java Spring Boot** (`http://localhost:8081`) con persistencia en **MySQL** gestionada por **JPA/Hibernate** y migraciones versionadas con **Flyway**.
+
+El sistema permite:
+- Registro y autenticación segura mediante **JWT (JSON Web Tokens)** y cifrado **BCrypt**.
+- Control de acceso basado en roles (`ROLE_ADMIN` y `ROLE_USER`).
+- Gestión CRUD completa de **Productos**, **Clientes** y **Pedidos** con enlaces HATEOAS.
+- Catálogo interactivo con búsqueda, filtrado por categoría, vista de detalle y carrito de compras.
+- Documentación interactiva del API mediante **OpenAPI / Swagger UI** (`/swagger-ui.html`).
+
+### 1.3 Definiciones, Acrónimos y Abreviaturas
+- **ERS:** Especificación de Requisitos de Software.
+- **SPA:** Single Page Application.
+- **API REST:** Interfaz de programación de aplicaciones basada en HTTP/JSON y HATEOAS.
+- **JWT:** JSON Web Token, estándar RFC 7519 para autenticación stateless.
+- **BCrypt:** Algoritmo adaptativo de hash para contraseñas (`BCryptPasswordEncoder`).
+- **CORS:** Cross-Origin Resource Sharing.
+- **Flyway:** Herramienta de migración y versionado de esquemas SQL.
 
 ---
 
-## 4. Casos de Uso Principales
+## 2. Descripción General
 
-```
-[Usuario Anónimo]  ---> (Explorar Catálogo / Filtrar Productos)
-                   ---> (Ver Detalle de Producto)
-                   ---> (Agregar Artículos al Carrito)
-                   ---> (Registrarse como Cliente con Datos de Mascotas)
-                   ---> (Iniciar Sesión)
-
-[Usuario Cliente]  ---> (Ver Mi Perfil)
-                   ---> (Simular Checkout de Carrito)
-                   ---> (Cerrar Sesión)
+### 2.1 Perspectiva del Producto (Arquitectura Full-Stack)
+```text
+┌────────────────────────────┐         HTTP/JSON + Bearer JWT        ┌──────────────────────────────────┐
+│  Frontend SPA (React 19)   │  ──────────────────────────────────►  │  Backend API (Spring Boot 8081)  │
+│  Vite + Axios + Bootstrap  │  ◄──────────────────────────────────  │  Spring Security + JwtFilter     │
+│  http://localhost:5173     │         HATEOAS / JSON Responses      │  Controllers → Services → JPA    │
+└────────────────────────────┘                                       └────────────────┬─────────────────┘
+                                                                                      │ JDBC / Flyway
+                                                                                      ▼
+                                                                     ┌──────────────────────────────────┐
+                                                                     │   MySQL (vet_san_marcos)         │
+                                                                     │   V2__init.sql / V3__datos...    │
+                                                                     └──────────────────────────────────┘
 ```
 
----
-
-## 5. Trazabilidad de Componentes y Vistas
-
-| Requisito / Vista | Componente(s) Responsable(s) | Archivo de Test Asociado |
+### 2.2 Actores y Roles del Sistema
+| Actor | Rol Backend | Capacidades |
 | :--- | :--- | :--- |
-| Encabezado y Navegación | `Header.jsx` | `Header.test.jsx` |
-| Tarjeta y Catálogo | `TarjetaProducto.jsx`, `GaleriaProducto.jsx` | `TarjetaProducto.test.jsx`, `Productos.test.jsx` |
-| Formulario de Registro | `FormularioRegistro.jsx`, `Registro.jsx` | `FormularioRegistro.test.jsx` |
-| Contacto y Consultas | `FormularioContacto.jsx` | `FormularioContacto.test.jsx` |
-| Autenticación | `Login.jsx`, `AuthContext.jsx` | `Login.test.jsx` |
-| Gestión Carrito | `Carrito.jsx`, `CartContext.jsx` | `Carrito.test.jsx` |
-| Perfil Protegido | `MiPerfil.jsx`, `ProtectedRoute.jsx` | Evaluado en suite general |
+| **Visitante (No autenticado)** | N/A | Navegar por Inicio, Nosotros, Login, Registro, Carrito y consultar vistas públicas. |
+| **Cliente (`USER`)** | `ROLE_USER` | Iniciar sesión con JWT, consultar productos (`GET`), ver Mi Perfil (`/perfil`), gestionar carrito y realizar pedidos. |
+| **Administrador (`ADMIN`)** | `ROLE_ADMIN` | Todas las capacidades de Cliente + CRUD completo de Productos (`/productos/nuevo`, `/productos/editar/:id`, `POST/PUT/DELETE`) y gestión de Clientes (`/clientes`). |
+
+---
+
+## 3. Requisitos Funcionales (RF)
+
+| ID | Nombre | Descripción y Evidencia en Código | Estado |
+| :--- | :--- | :--- | :--- |
+| **RF-01** | **Autenticación JWT** | `Login.jsx` + `AuthContext.jsx` + `AuthService.js` envían credenciales a `POST /api/auth/login`. `AuthController.java` valida hash BCrypt y emite token firmado con `JwtUtil.java`. | `IMPLEMENTADO` |
+| **RF-02** | **Registro de Usuarios** | `FormularioRegistro.jsx` valida nombre, RUT, correo, teléfono (`+569XXXXXXXX`), mayoría de edad (+18), tenencia de mascotas y contraseña segura; invoca `POST /api/auth/register`. | `IMPLEMENTADO` |
+| **RF-03** | **Cierre de Sesión** | `Header.jsx` y `MiPerfil.jsx` invocan `logout()` en `AuthContext.jsx`, eliminando `token` y `usuarioAutenticado` de `localStorage`. | `IMPLEMENTADO` |
+| **RF-04** | **Inicio y Multimedia** | `Home.jsx` presenta banner institucional, galería de clínica y reproductor de video HTML5 local dentro de estructura semántica `<main>`. | `IMPLEMENTADO` |
+| **RF-05** | **Catálogo de Productos REST** | `Productos.jsx` consume `GET /api/v1/productos` mediante `productoService.js`, soporta búsqueda en tiempo real y filtrado por categoría. | `IMPLEMENTADO` |
+| **RF-06** | **CRUD Productos (ADMIN)** | `ProductoForm.jsx` y panel admin en `Productos.jsx` permiten crear (`POST`), editar (`PUT`) y eliminar (`DELETE`) productos en `ProductoController.java`. | `IMPLEMENTADO` |
+| **RF-07** | **Detalle de Producto** | `DetalleProducto.jsx` muestra ficha ampliada, categoría, especie y selector de cantidad para agregar al carrito. | `IMPLEMENTADO` |
+| **RF-08** | **Carrito de Compras** | `CartContext.jsx` y `Carrito.jsx` gestionan ítems, cantidades, cálculo en CLP y simulación de checkout. | `IMPLEMENTADO` |
+| **RF-09** | **CRUD Clientes (ADMIN)** | `ClienteList.jsx` y `ClienteForm.jsx` consumen `/api/v1/clientes` mediante `ClienteService.jsx` contra `ClienteController.java`. | `IMPLEMENTADO` |
+| **RF-10** | **Gestión de Pedidos** | `PedidoController.java` y `PedidoService.java` exponen endpoints REST `/api/v1/pedidos` persistidos en tabla `pedido`. | `IMPLEMENTADO` |
+| **RF-11** | **Rutas Protegidas por Rol** | `ProtectedRoute.jsx` bloquea `/perfil` a usuarios no autenticados y restringe `/productos/nuevo`, `/productos/editar/:id` y `/clientes/*` a `ROLE_ADMIN`. | `IMPLEMENTADO` |
+| **RF-12** | **Validación UX y Focus** | Todos los formularios (`FormularioRegistro`, `Login`, `ClienteForm`, `ProductoForm`, `FormularioContacto`) asocian `<label htmlFor>`, usan `autoComplete`, validan por campo y ejecutan `.focus()` en el primer error. | `IMPLEMENTADO` |
+| **RF-13** | **Tema Claro / Oscuro** | `Header.jsx` permite alternar modo claro/oscuro persistido en `localStorage` (`tema`). | `IMPLEMENTADO` |
+
+---
+
+## 4. Requisitos No Funcionales (RNF)
+
+| ID | Categoría | Descripción y Evidencia Real | Estado |
+| :--- | :--- | :--- | :--- |
+| **RNF-01** | **Semántica HTML5 y Responsividad** | Uso estricto de `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>` y breakpoints `@media` en `App.css` para escritorio, tablet (`<=992px`) y móvil (`<=768px`). | `IMPLEMENTADO` |
+| **RNF-02** | **Seguridad JWT y BCrypt** | `SecurityConfig.java` configura sesión `STATELESS`, `JwtFilter` valida `Authorization: Bearer <token>` y `BCryptPasswordEncoder` cifra contraseñas. | `IMPLEMENTADO` |
+| **RNF-03** | **CORS Configurado** | `CorsConfig.java` y `SecurityConfig.java` habilitan peticiones desde `http://localhost:5173` para `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`. | `IMPLEMENTADO` |
+| **RNF-04** | **Persistencia Relacional y Flyway** | Esquema versionado en `V2__init.sql` y datos semilla en `V3__datos_iniciales.sql` sobre MySQL con Spring Data JPA. | `IMPLEMENTADO` |
+| **RNF-05** | **Documentación API OpenAPI** | `OpenApiConfig.java` expone Swagger UI para inspección y prueba de endpoints REST. | `IMPLEMENTADO` |
+| **RNF-06** | **Calidad y Pruebas Unitarias** | Frontend cubierto con **Vitest + React Testing Library** (`*.test.jsx`/`*.test.js`) y Backend con **JUnit 5 + Mockito + DataFaker** (`*Test.java`). | `IMPLEMENTADO` |
+
+---
+
+## 5. Matriz de Trazabilidad
+
+| Indicador Rúbrica | Requisito(s) | Componentes / Archivos | Pruebas Asociadas |
+| :--- | :--- | :--- | :--- |
+| **IE1.1.2 / IE2.1.2** | RNF-01, RF-04 | `index.html`, `App.css`, `Home.jsx`, `Header.jsx`, `Footer.jsx` | `Header.test.jsx` |
+| **IE1.2.2** | RF-02, RF-12 | `FormularioRegistro.jsx`, `Login.jsx`, `ClienteForm.jsx`, `ProductoForm.jsx`, `FormularioContacto.jsx` | `FormularioRegistro.test.jsx`, `Login.test.jsx`, `FormularioContacto.test.jsx` |
+| **IE2.3.2** | RNF-06 | `vite.config.js`, `src/**/*.test.*`, `microservices/src/test/java/**/*Test.java` | Suite Vitest + Suite JUnit 5 |
+| **IE3.1.2** | RNF-04, RF-06, RF-09, RF-10 | `V2__init.sql`, `V3__datos_iniciales.sql`, `ProductoController`, `ClienteController`, `PedidoController` | `ProductoServiceTest.java`, `ClienteServiceTest.java` |
+| **IE3.2.2** | RF-05, RF-06, RF-09 | `api.js`, `AuthService.js`, `productoService.js`, `ClienteService.jsx`, `CorsConfig.java` | `productoService.test.js`, `api.test.js` |
+| **IE3.3.2** | RF-01, RF-11, RNF-02 | `SecurityConfig.java`, `JwtUtil.java`, `JwtFilter.java`, `AuthController.java`, `AuthContext.jsx`, `ProtectedRoute.jsx` | `AuthControllerTest.java`, `JwtUtilTest.java` |

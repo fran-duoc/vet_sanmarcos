@@ -38,6 +38,11 @@ function Login() {
     const fallas = validar();
     if (Object.keys(fallas).length > 0) {
       setErrores(fallas);
+      const primerCampo = Object.keys(fallas)[0];
+      const elemento = document.getElementById(primerCampo);
+      if (elemento) {
+        elemento.focus();
+      }
       return;
     }
 
@@ -85,6 +90,7 @@ function Login() {
                 <Form.Label>Email:</Form.Label>
                 <Form.Control
                   type="text"
+                  autoComplete="username"
                   placeholder="admin o correo@duocuc.cl"
                   value={correo}
                   onChange={(e) => {
@@ -102,6 +108,7 @@ function Login() {
                 <Form.Label>Contraseña:</Form.Label>
                 <Form.Control
                   type="password"
+                  autoComplete="current-password"
                   placeholder="Ingrese su contraseña"
                   value={contrasena}
                   onChange={(e) => {

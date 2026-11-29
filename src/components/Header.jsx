@@ -99,9 +99,16 @@ function Header({
           {itemsMenu.map((item) => {
             const esCarrito = item.href === '/carrito';
             const esLogin = item.href === '/login';
+            const esRegistro = item.href === '/registro';
+            const esPerfil = item.href === '/perfil';
 
-            // Si está logueado, no mostrar "Iniciar Sesión"
-            if (usuario && esLogin) {
+            // Si está logueado, no mostrar "Iniciar Sesión" ni "Registro"
+            if (usuario && (esLogin || esRegistro)) {
+              return null;
+            }
+
+            // Si no está logueado, no mostrar "Mi Perfil"
+            if (!usuario && esPerfil) {
               return null;
             }
 
@@ -118,6 +125,13 @@ function Header({
               </li>
             );
           })}
+          {esAdmin && (
+            <li>
+              <Link to="/clientes" className="btn-menu">
+                Clientes
+              </Link>
+            </li>
+          )}
         </ul>
       </nav>
     </header>

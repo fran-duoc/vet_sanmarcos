@@ -126,6 +126,22 @@ function FormularioRegistro() {
 
     if (Object.keys(nuevosErrores).length > 0) {
       setErrores(nuevosErrores);
+      const mapaIds = {
+        nombre: 'formNombre',
+        rut: 'formRut',
+        correo: 'formCorreo',
+        telefono: 'formTelefono',
+        fenac: 'formFenac',
+        tieneMascotas: 'mascota-si',
+        cantidadMascotas: 'formCantidadMascotas',
+        password: 'formPassword',
+        confirmPassword: 'formConfirmPassword'
+      };
+      const primerCampo = Object.keys(nuevosErrores)[0];
+      const elemento = document.getElementById(mapaIds[primerCampo]);
+      if (elemento) {
+        elemento.focus();
+      }
       return;
     }
 
@@ -181,6 +197,7 @@ function FormularioRegistro() {
             <Form.Control
               type="text"
               name="nombre"
+              autoComplete="name"
               placeholder="Ingrese su nombre completo"
               value={formData.nombre}
               onChange={handleChange}
@@ -197,6 +214,7 @@ function FormularioRegistro() {
             <Form.Control
               type="text"
               name="rut"
+              autoComplete="off"
               placeholder="Formato 12.345.678-9"
               value={formData.rut}
               onChange={handleChange}
@@ -213,6 +231,7 @@ function FormularioRegistro() {
             <Form.Control
               type="email"
               name="correo"
+              autoComplete="email"
               placeholder="@gmail.com, @duocuc.cl o @outlook.com"
               value={formData.correo}
               onChange={handleChange}
@@ -229,6 +248,7 @@ function FormularioRegistro() {
             <Form.Control
               type="tel"
               name="telefono"
+              autoComplete="tel"
               placeholder="+56912345678"
               value={formData.telefono}
               onChange={handleChange}
@@ -245,6 +265,7 @@ function FormularioRegistro() {
             <Form.Control
               type="date"
               name="fenac"
+              autoComplete="bday"
               value={formData.fenac}
               onChange={handleChange}
               isInvalid={!!errores.fenac}
@@ -309,6 +330,7 @@ function FormularioRegistro() {
             <Form.Control
               type="password"
               name="password"
+              autoComplete="new-password"
               placeholder="Mínimo 8 caracteres, 1 mayúscula, 1 minúscula y 1 número"
               value={formData.password}
               onChange={handleChange}
@@ -325,6 +347,7 @@ function FormularioRegistro() {
             <Form.Control
               type="password"
               name="confirmPassword"
+              autoComplete="new-password"
               placeholder="Repite tu contraseña"
               value={formData.confirmPassword}
               onChange={handleChange}

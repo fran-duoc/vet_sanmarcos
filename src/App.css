@@ -524,3 +524,52 @@ body.modo-oscuro .list-group-item {
   color: #e1e8ed;
   border-color: #373e47;
 }
+
+/* =========================================================
+   DISEÑO RESPONSIVO (TABLET Y MÓVIL)
+   ========================================================= */
+@media (max-width: 992px) {
+  .seccion {
+    padding: 22px 18px;
+  }
+
+  .tarjeta-producto {
+    width: 230px;
+  }
+}
+
+@media (max-width: 768px) {
+  #encabezado h1 {
+    font-size: 1.65rem;
+  }
+
+  nav ul {
+    gap: 6px;
+  }
+
+  .btn-menu {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  .catalogo-grid {
+    gap: 14px;
+    padding: 0 5px;
+  }
+
+  .tarjeta-producto {
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .seccion,
+  #contacto,
+  .formulario-login-contenedor,
+  .formulario-veterinario-contenedor {
+    padding: 16px 12px;
+  }
+
+  fieldset {
+    padding: 14px 10px;
+  }
+}

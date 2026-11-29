@@ -1,15 +1,6 @@
-import axios from 'axios';
+import axios from './api';
 
 const BASE_URL = 'http://localhost:8081/api/v1/productos';
-
-// Configuración de Axios para enviar el token JWT en formato Bearer si existe en localStorage
-axios.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
 
 class ProductoService {
   obtenerTodos() {

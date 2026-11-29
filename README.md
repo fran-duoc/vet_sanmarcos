@@ -1,118 +1,83 @@
-# Veterinaria San Marcos - Migración a React + Vite
+# Veterinaria San Marcos — Plataforma Full-Stack (React + Spring Boot)
 
-Aplicación web moderna desarrollada en **React 19** con **Vite**, **React Router v7** y **React Bootstrap**, correspondiente a la migración integral de la plataforma web de la **Clínica Veterinaria San Marcos**.
+Aplicación web Full-Stack para la **Clínica Veterinaria San Marcos**, compuesta por una SPA en **React 19 + Vite** (`vet_sanmarcos`) y un backend REST en **Java 17 + Spring Boot** (`vet-sanmarcos-spring`) con seguridad **JWT**, cifrado **BCrypt**, **Spring Data JPA** y migraciones **Flyway** sobre **MySQL**.
 
 ---
 
-## 🚀 Instrucciones de Instalación y Ejecución
+## 🏗️ Arquitectura General
 
-### 1. Instalación de dependencias
-Asegúrate de contar con Node.js (versión 18 o superior). Ejecuta en la terminal de la raíz del proyecto:
+- **Frontend (`vet_sanmarcos`):** `http://localhost:5173` — React 19, Vite, React Router v7, React Bootstrap, Axios (con interceptor JWT `Bearer`), Vitest.
+- **Backend (`vet-sanmarcos-spring`):** `http://localhost:8081` — Spring Boot, Spring Security (Stateless JWT), Spring Data JPA, HATEOAS, Flyway, OpenAPI/Swagger, JUnit 5 + Mockito.
+
+---
+
+## 🚀 Instalación y Ejecución
+
+### 1. Backend (`vet-sanmarcos-spring`)
+Requiere **Java 17+** y **MySQL** en `localhost:3306` (la base `vet_san_marcos` se crea automáticamente si no existe).
+
 ```bash
-npm install
+cd vet-sanmarcos-spring/microservices
+./mvnw spring-boot:run
+```
+- API disponible en: `http://localhost:8081`
+- Swagger UI: `http://localhost:8081/swagger-ui.html`
+- Pruebas unitarias Backend:
+```bash
+./mvnw test -Dtest=AuthControllerTest,JwtUtilTest,ProductoServiceTest,ClienteServiceTest
 ```
 
-### 2. Ejecutar en entorno de desarrollo
-Inicia el servidor local de desarrollo con Hot Module Replacement (HMR):
+### 2. Frontend (`vet_sanmarcos`)
+Requiere **Node.js 18+**.
+
 ```bash
+cd vet_sanmarcos
+npm install
 npm run dev
 ```
-La aplicación quedará disponible en `http://localhost:5173`.
-
-### 3. Ejecutar pruebas unitarias (Vitest)
-Para ejecutar la suite completa de pruebas unitarias automatizadas:
-```bash
-npm test
-```
-O para ejecutar una sola pasada sin modo watcher:
+- Aplicación disponible en: `http://localhost:5173`
+- Pruebas unitarias Frontend (Vitest):
 ```bash
 npx vitest run
 ```
-
-### 4. Compilación para producción
-Para compilar y empaquetar los artefactos optimizados:
+- Compilación de producción:
 ```bash
 npm run build
 ```
 
 ---
 
-## 🧭 Estructura del Proyecto
+## 🔐 Credenciales de Prueba (Flyway `V3__datos_iniciales.sql`)
 
-Siguiendo de forma estricta la arquitectura y convenciones de la plantilla de referencia:
+| Rol | Usuario / Email | Contraseña | Permisos |
+| :--- | :--- | :--- | :--- |
+| **Administrador** | `admin` / `admin@vetsanmarcos.cl` | `admin123` | CRUD completo de Productos y Clientes |
+| **Usuario / Cliente** | `user` | `user123` | Consulta de catálogo, carrito y perfil |
+
+---
+
+## 📂 Estructura del Frontend (`vet_sanmarcos`)
 
 ```text
-fullstack/
-├── index.html                  # Plantilla HTML base con título institucional
-├── vite.config.js              # Configuración de Vite y Vitest (jsdom, setupFiles, globals)
-├── eslint.config.js            # Reglas de linting
-├── package.json                # Dependencias y scripts del proyecto
-├── README.md                   # Instrucciones y documentación técnica
-├── ERS.md                      # Especificación de Requisitos de Software
-├── Plan de pruebas.md          # Tabla de pruebas unitarias según formato de referencia
-├── public/
-│   ├── favicon.svg
-│   ├── img/                    # Copia pública de imágenes
-│   └── video/                  # Video institucional en MP4
+vet_sanmarcos/
+├── index.html                    # Plantilla HTML5 semántica (lang="es")
+├── vite.config.js                # Configuración Vite y Vitest (jsdom)
+├── ERS.md                        # Especificación de Requisitos IEEE 830
+├── Plan de pruebas.md            # Plan de pruebas unitarias FE y BE
+├── Manual_Tecnico.md             # Documentación técnica de arquitectura
+├── Manual_Usuario.md             # Guía de uso para clientes y administradores
+├── public/                       # Video institucional y recursos estáticos
 └── src/
-    ├── main.jsx                # StrictMode + BrowserRouter + import de bootstrap.min.css
-    ├── App.jsx                 # Configuración de rutas <Routes> y proveedores globales
-    ├── App.css / index.css     # Estilos globales y modo oscuro fieles al sitio original
-    ├── setupTests.js           # Configuración de Vitest con @testing-library/jest-dom
-    ├── assets/img/             # Imágenes y fotografías originales de Vet San Marcos
-    ├── context/                # Contextos globales de estado (Autenticación, Carrito, Productos)
-    │   ├── AuthContext.jsx
-    │   ├── CartContext.jsx
-    │   └── ProductContext.jsx
-    ├── data/                   # Datos estáticos del negocio
-    │   ├── itemsMenu.js        # Enlaces de la barra de navegación
-    │   └── productos.js        # Catálogo base de 8 productos con metadatos veterinarios
-    ├── components/             # Componentes reutilizables con sus pruebas unitarias
-    │   ├── Header.jsx / Header.test.jsx
-    │   ├── Footer.jsx
-    │   ├── TarjetaProducto.jsx / TarjetaProducto.test.jsx
-    │   ├── GaleriaProducto.jsx
-    │   ├── FormularioContacto.jsx / FormularioContacto.test.jsx
-    │   ├── FormularioRegistro.jsx / FormularioRegistro.test.jsx
-    │   ├── ProtectedRoute.jsx
-    │   ├── Nosotros.jsx
-    │   ├── Seccion.jsx
-    │   └── Ejemplo.jsx
-    └── views/                  # Vistas por ruta
-        ├── Home.jsx
-        ├── Productos.jsx / Productos.test.jsx
-        ├── DetalleProducto.jsx
-        ├── Login.jsx / Login.test.jsx
-        ├── Registro.jsx
-        ├── Carrito.jsx / Carrito.test.jsx
-        ├── MiPerfil.jsx
-        ├── Nosotros.jsx
-        └── NotFound.jsx
+    ├── App.jsx                   # Enrutamiento SPA y rutas protegidas por rol
+    ├── App.css / index.css       # Estilos globales, modo oscuro y media queries
+    ├── context/
+    │   ├── AuthContext.jsx       # Estado global JWT, login, registro y logout
+    │   └── CartContext.jsx       # Carrito de compras persistido
+    ├── services/
+    │   ├── api.js                # Configuración Axios + interceptor Bearer JWT
+    │   ├── AuthService.js        # Peticiones /api/auth/login y /register
+    │   ├── productoService.js    # CRUD /api/v1/productos y mapeadores
+    │   └── ClienteService.jsx    # CRUD /api/v1/clientes
+    ├── components/               # Header, Footer, ProtectedRoute, Formularios y Tests
+    └── views/                    # Home, Productos, DetalleProducto, Carrito, Login, Registro, MiPerfil, Nosotros
 ```
-
----
-
-## 📦 Archivos Nuevos Agregados y su Justificación
-
-De acuerdo con la **Regla 3** de las instrucciones ("Qué se puede agregar: solo lo estrictamente necesario"), se detallan los archivos creados fuera de la plantilla básica inicial:
-
-1. **`src/context/AuthContext.jsx`**:
-   - *Justificación:* Requerido explícitamente para centralizar el estado global de autenticación, validar credenciales estáticas de administrador (`admin@vetsanmarcos.cl` / `Admin123*`), soportar registro de clientes y persistir la sesión en `localStorage`.
-2. **`src/context/CartContext.jsx`**:
-   - *Justificación:* Requerido explícitamente para gestionar el carrito de compras global, cálculo de totales/subtotales en pesos chilenos y sincronización con `localStorage`.
-3. **`src/context/ProductContext.jsx`**:
-   - *Justificación:* Permite centralizar la lista reactiva de productos del catálogo veterinario.
-4. **`src/components/ProtectedRoute.jsx`**:
-   - *Justificación:* Requerido para restringir el acceso a rutas privadas (`/perfil`), redirigiendo a usuarios no autenticados hacia `/login`.
-5. **Vistas requeridas en `src/views/` (`Carrito.jsx`, `MiPerfil.jsx`, `NotFound.jsx`, `Login.jsx`)**:
-   - *Justificación:* Exigidas en la especificación de rutas del proyecto (`/carrito`, `/perfil`, `*` y `/login`).
-6. **Archivos de pruebas unitarias (`*.test.jsx`)**:
-   - *Justificación:* Para cumplir con la suite de pruebas unitarias con Vitest (13 pruebas implementadas en total), ubicadas estrictamente junto a sus respectivos componentes y vistas.
-
----
-
-## 🔒 Credenciales de Prueba por Defecto
-
-- **Email:** `admin@vetsanmarcos.cl`
-- **Contraseña:** `Admin123*`
-- *Acceso habilitado a:* Carrito (`/carrito`), Perfil (`/perfil`), Catálogo (`/productos`).

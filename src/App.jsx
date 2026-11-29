@@ -26,8 +26,22 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/productos" element={<Productos />} />
-          <Route path="/productos/nuevo" element={<ProductoForm />} />
-          <Route path="/productos/editar/:id" element={<ProductoForm />} />
+          <Route
+            path="/productos/nuevo"
+            element={
+              <ProtectedRoute requireAdmin>
+                <ProductoForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/productos/editar/:id"
+            element={
+              <ProtectedRoute requireAdmin>
+                <ProductoForm />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/producto/:id" element={<DetalleProducto />} />
           <Route path="/detalle" element={<DetalleProducto />} />
           <Route path="/login" element={<Login />} />
@@ -43,10 +57,31 @@ function App() {
             }
           />
 
-          {/* Rutas de Clientes */}
-          <Route path="/clientes" element={<ClienteList />} />
-          <Route path="/clientes/nuevo" element={<ClienteForm />} />
-          <Route path="/clientes/editar/:id" element={<ClienteForm />} />
+          {/* Rutas de Clientes (solo Administrador) */}
+          <Route
+            path="/clientes"
+            element={
+              <ProtectedRoute requireAdmin>
+                <ClienteList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/clientes/nuevo"
+            element={
+              <ProtectedRoute requireAdmin>
+                <ClienteForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/clientes/editar/:id"
+            element={
+              <ProtectedRoute requireAdmin>
+                <ClienteForm />
+              </ProtectedRoute>
+            }
+          />
 
           <Route path="*" element={<NotFound />} />
         </Routes>
